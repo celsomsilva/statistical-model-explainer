@@ -27,13 +27,13 @@ EXAMPLES_PATH = PROJECT_ROOT / "examples"
 
 
 
-"""
-Remove markdown formatting so explanations can be printed cleanly.
-This keeps output readable and avoids leaking formatting artifacts
-from the KB files.
-"""
 
 def clean_markdown(text):
+    """
+    Remove markdown formatting so explanations can be printed cleanly.
+    This keeps output readable and avoids leaking formatting artifacts
+    from the KB files.
+    """
 
     cleaned_lines = []
 
@@ -68,13 +68,13 @@ def clean_markdown(text):
 
 
 
-"""
-Inspect model output and detect statistical concepts present.
-This is a heuristic parser, not a full statistical parser.
-The goal is simply to identify which explanations should be retrieved.
-"""
 
 def extract_statistical_signals(text: str) -> Dict[str, List[str]]:
+    """
+    Inspect model output and detect statistical concepts present.
+    This is a heuristic parser, not a full statistical parser.
+    The goal is simply to identify which explanations should be retrieved.
+    """
     
     #Extracts interpretable statistical signals from model output.    
     signals = {
@@ -121,13 +121,13 @@ def extract_statistical_signals(text: str) -> Dict[str, List[str]]:
 
 
 
-"""
-Remove duplicate retrieval results and limit their size.
-Retrieval systems sometimes return overlapping chunks.
-This keeps output concise.
-"""
 
 def unique_and_trim(texts, max_chars=400):
+    """
+    Remove duplicate retrieval results and limit their size.
+    Retrieval systems sometimes return overlapping chunks.
+    This keeps output concise.
+    """
     seen = set()
     cleaned = []
 
@@ -141,17 +141,17 @@ def unique_and_trim(texts, max_chars=400):
 
 
 
-"""
-Main interpretation pipeline.
-This function:
-- detects statistical signals
-- retrieves relevant explanations
-- prints a structured report
-It does not modify the model output itself.
-It explains it.
-"""
 
 def interpret_model_output(text: str) -> None:
+    """
+    Main interpretation pipeline.
+    This function:
+    - detects statistical signals
+    - retrieves relevant explanations
+    - prints a structured report
+    It does not modify the model output itself.
+    It explains it.
+    """
 
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Invalid model output")

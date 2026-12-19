@@ -74,16 +74,15 @@ def unique_and_trim(results: List[str]) -> List[str]:
 
 
 
-"""
-Detect multilevel-specific statistical concepts in model output.
-This includes:
-- fixed effects
-- random effects
-- variance components
-- model selection metrics
-"""
-
 def extract_multilevel_signals(text: str) -> Dict[str, List[str]]:
+    """
+    Detect multilevel-specific statistical concepts in model output.
+    This includes:
+    - fixed effects
+    - random effects
+    - variance components
+    - model selection metrics
+    """
 
     signals = {}
 
@@ -117,13 +116,13 @@ def extract_multilevel_signals(text: str) -> Dict[str, List[str]]:
 
 
 
-"""
-Main interpretation pipeline for multilevel models.
-This works similarly to the linear interpreter but targets
-hierarchical model concepts.
-"""
 
 def interpret_multilevel_output(text: str):
+    """
+    Main interpretation pipeline for multilevel models.
+    This works similarly to the linear interpreter but targets
+    hierarchical model concepts.
+    """
 
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Invalid model output")
