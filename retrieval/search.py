@@ -38,14 +38,14 @@ _embedder = None
 
 
 
-"""
-Lazy-load the embedding model.
-
-We only load it once to avoid unnecessary overhead,
-especially when running multiple searches.
-
-SentenceTransformer models are not cheap to initialize.
-"""
+    """
+    Lazy-load the embedding model.
+    
+    We only load it once to avoid unnecessary overhead,
+    especially when running multiple searches.
+    
+    SentenceTransformer models are not cheap to initialize.
+    """
 
 def get_embedder():
     global _embedder
@@ -56,16 +56,16 @@ def get_embedder():
 
 
 
-"""
-Retrieve the most relevant statistical explanations for a query.
-
-The query is embedded and compared against the indexed KB chunks.
-
-This function returns raw text. It does not modify, summarize,
-or interpret the content.
-
-Interpretation happens elsewhere.
-"""
+    """
+    Retrieve the most relevant statistical explanations for a query.
+    
+    The query is embedded and compared against the indexed KB chunks.
+    
+    This function returns raw text. It does not modify, summarize,
+    or interpret the content.
+    
+    Interpretation happens elsewhere.
+    """
 
 def semantic_search(query: str, k: int = 3) -> List[str]:
 

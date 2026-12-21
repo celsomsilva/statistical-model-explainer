@@ -20,22 +20,23 @@ import os
 
 		
 		
-"""
-Create and configure a logger for a given module.
-This prevents duplicated handlers and keeps formatting consistent.
 
-Parameters
-----------
-name : str
-    Logger name, usually the module name.
-
-Returns
--------
-logging.Logger
-    Configured logger instance.
-"""
 
 def setup_logging(name: str = "stat_explainer") -> logging.Logger:
+    """
+    Create and configure a logger for a given module.
+    This prevents duplicated handlers and keeps formatting consistent.
+    
+    Parameters
+    ----------
+    name : str
+        Logger name, usually the module name.
+
+    Returns
+    -------
+    logging.Logger
+        Configured logger instance.
+    """
     level_name = os.getenv("LOG_LEVEL", "INFO").upper()
     level = getattr(logging, level_name, logging.INFO)
 

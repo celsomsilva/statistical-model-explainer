@@ -40,17 +40,18 @@ logging.basicConfig(
 logger = logging.getLogger("retrieval.build_index")
 
 
-"""
-Split long KB files into overlapping chunks.
 
-Overlap is intentional. It preserves context across chunk boundaries,
-which improves retrieval quality later.
-
-This is a simple sliding window, not sentence-aware on purpose.
-Statistical explanations tend to be compact already.
-"""
 
 def split_text(text: str):
+    """
+    Split long KB files into overlapping chunks.
+
+    Overlap is intentional. It preserves context across chunk boundaries,
+    which improves retrieval quality later.
+
+    This is a simple sliding window, not sentence-aware on purpose.
+    Statistical explanations tend to be compact already.
+    """
 
     assert CHUNK_OVERLAP < CHUNK_SIZE, "CHUNK_OVERLAP must be smaller than CHUNK_SIZE"
 
@@ -72,22 +73,23 @@ def split_text(text: str):
     return chunks
 
 
-"""
-Read all markdown files from the knowledge base and build the vector index.
 
-This function:
-
-- loads KB files
-- splits them into chunks
-- generates embeddings
-- stores everything in Chroma
-
-If anything fails here, the retrieval pipeline will not work.
-
-This is the foundation of the explainer.
-"""
 
 def build_index():
+    """
+    Read all markdown files from the knowledge base and build the vector index.
+    
+    This function:
+    
+    - loads KB files
+    - splits them into chunks
+    - generates embeddings
+    - stores everything in Chroma
+    
+    If anything fails here, the retrieval pipeline will not work.
+    
+    This is the foundation of the explainer.
+    """
 
     logger.info("Starting index build")
     logger.info("KB directory: %s", KB_DIR.resolve())

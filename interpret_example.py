@@ -80,6 +80,7 @@ def extract_statistical_signals(text: str) -> Dict[str, List[str]]:
     signals = {
         "coefficients": [],
         "model_metrics": []
+        "inference": []
     }
 
     # Detect coefficients (very simple heuristic)
@@ -105,17 +106,21 @@ def extract_statistical_signals(text: str) -> Dict[str, List[str]]:
     
     # Detect p-values
     if "Pr(>|t|)" in text or "Pr(>|z|)" in text or "p-value" in text:
-        signals["inference"] = ["interpretation of p-values in linear regression model"]
+        signals["inference"].append(
+        "interpretation of p-values in linear regression model"
+    )
 
     # Detect standard errors
     if "Std. Error" in text or "Std Error" in text:
-        signals.setdefault("inference", []).append(
+        signals["inference"].append(
         "interpretation of standard errors in regression"
     )
     
     # Detect log-lik
     if "log-lik" in text or "loglik)" in text or "logLik" in text:
-        signals["inference"] = ["interpretation of log likelihood in linear regression model"]
+        signals["model_metrics"].append(
+        "interpretation of log likelihood in linear regression model"
+    )
 
     return signals
 
@@ -194,7 +199,7 @@ def interpret_model_output(text: str) -> None:
         print()
         
      
-    if "inference" in signals:
+    if signals["inference"]:
 
         print("## Statistical Inference\n")
 
