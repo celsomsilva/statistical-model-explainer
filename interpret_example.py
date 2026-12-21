@@ -172,6 +172,76 @@ def interpret_model_output(text: str) -> None:
     # --- Coefficients ---
     if signals["coefficients"]:
         print("## Coefficient Interpretation\n")
+        number = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+        stat = None
+        
+        identity_model = re.search(
+            r"\bglm\s*\(\s*(?:formula\s*=\s*)?([\w.]+)\s*~\s*"
+            r"[\w.]+(?:\s*\+\s*[\w.]+)*\s*,\s*"
+            r"""family\s*=\s*gaussian\s*\(\s*link\s*=\s*["']identity["']\s*\)""",
+            text,
+        )
+        significant = []
+
+        for line in text.splitlines():
+
+            line = line.strip()
+
+            if stat is None:
+
+                header = re.match(
+                    r"Estimate\s+Std\.\s*Error\s+([tz])\s+value\b",
+                    line
+                )
+
+                if header:
+                    stat = header.group(1)
+
+                continue
+
+            if not line or line.startswith("---"):
+                break
+
+            match = re.fullmatch(
+                rf"(.+?)\s+({number})\s+({number})\s+({number})\s+"
+                rf"([<>]?)\s*({number})\s*[.*]*", line
+            )
+
+            if match:
+
+                term, beta, se, value, op, p = match.groups()
+
+                print(
+                    f"  {term}: β = {beta}, SE = {se}, "
+                    f"{stat} = {value}, p {op or '='} {p}"
+                )
+                
+
+                if (not op and float(p) < 0.05) or (op == "<" and float(p) <= 0.05):
+                    significant.append(term)
+
+                if identity_model:
+                    y = identity_model.group(1)
+
+                    if term in ("(Intercept)", "Intercept"):
+                        print(f"    Estimated mean of {y} at baseline: {beta}.")
+
+                    elif float(beta) == 0:
+                        print("    No change at the displayed precision.")
+
+                    else:
+                        direction = "higher" if float(beta) > 0 else "lower"
+                        print(
+                            f"    For {term} = 1 vs 0, estimated mean {y} is "
+                            f"{beta.lstrip('+-')} units {direction}, other predictors held fixed."
+                        )
+
+        if significant:
+            print("\n  Terms with p < 0.05:", ", ".join(significant))
+
+        print("\n  General notes and examples from the knowledge base:\n")
+        
+        
         for signal in signals["coefficients"]:
             logger.debug("Searching KB for signal: %s", signal)
 
