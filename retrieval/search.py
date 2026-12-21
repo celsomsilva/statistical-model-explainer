@@ -38,6 +38,9 @@ _embedder = None
 
 
 
+
+
+def get_embedder():
     """
     Lazy-load the embedding model.
     
@@ -46,8 +49,6 @@ _embedder = None
     
     SentenceTransformer models are not cheap to initialize.
     """
-
-def get_embedder():
     global _embedder
     if _embedder is None:
         logger.info("Loading embedding model: %s", EMBEDDING_MODEL_NAME)
@@ -56,6 +57,7 @@ def get_embedder():
 
 
 
+def semantic_search(query: str, k: int = 3) -> List[str]:
     """
     Retrieve the most relevant statistical explanations for a query.
     
@@ -66,8 +68,6 @@ def get_embedder():
     
     Interpretation happens elsewhere.
     """
-
-def semantic_search(query: str, k: int = 3) -> List[str]:
 
     if not isinstance(query, str) or not query.strip():
         logger.error("Invalid query received: %r", query)

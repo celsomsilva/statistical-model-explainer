@@ -79,23 +79,20 @@ def extract_statistical_signals(text: str) -> Dict[str, List[str]]:
     #Extracts interpretable statistical signals from model output.    
     signals = {
         "coefficients": [],
-        "model_metrics": []
+        "model_metrics": [],
         "inference": []
     }
 
-    # Detect coefficients (very simple heuristic)
-    coef_pattern = re.compile(r"(-?\d+\.\d+)")
-    negative_found = False
+    # Detect coefficient table
+    coef_pattern = re.compile(
+        r"^\s*(?:Coefficients\b|Estimate\s+Std\.\s*Error\b)",
+        re.IGNORECASE | re.MULTILINE
+    )
 
-    for line in text.splitlines():
-        if coef_pattern.search(line):
-            if "-" in line:
-                negative_found = True
-
-    if negative_found:
+    if coef_pattern.search(text):
         signals["coefficients"].append(
             "interpretation of coefficients in linear regression model"
-        )
+    )   
 
     # Detect AIC / BIC
     if "AIC" in text:
@@ -127,7 +124,7 @@ def extract_statistical_signals(text: str) -> Dict[str, List[str]]:
 
 
 
-def unique_and_trim(texts, max_chars=400):
+def unique_and_trim(texts):
     """
     Remove duplicate retrieval results and limit their size.
     Retrieval systems sometimes return overlapping chunks.
@@ -138,9 +135,9 @@ def unique_and_trim(texts, max_chars=400):
 
     for t in texts:
         t = t.strip()
-        if t not in seen:
+        if t and t not in seen:
             seen.add(t)
-            cleaned.append(t[:max_chars])
+            cleaned.append(t)
 
     return cleaned
 
@@ -166,8 +163,10 @@ def interpret_model_output(text: str) -> None:
     logger.info("Interpreting model output (%d chars)", len(text))
 
     signals = extract_statistical_signals(text)
+    
+    displayed = set()
 
-    logger.info("Detected signals: %s", list(signals.keys()))
+    logger.info("Detected signals: %s", [k for k, v in signals.items() if v])
 
 
     # --- Coefficients ---
@@ -188,6 +187,10 @@ def interpret_model_output(text: str) -> None:
 
             for r in results:
                 formatted = clean_markdown(r)
+                if not formatted or formatted in displayed:
+                    continue
+
+                displayed.add(formatted)
                 paragraphs = formatted.split("\n")
 
                 for p in paragraphs:
@@ -203,18 +206,24 @@ def interpret_model_output(text: str) -> None:
 
         print("## Statistical Inference\n")
 
-        for q in signals["inference"]:
+        for signal in signals["inference"]:
             logger.debug("Searching KB for signal: %s", signal)
             try:
-                results = semantic_search(q, k=2)
+                results = semantic_search(signal, k=2)
             except Exception as e:
                 logger.error("Search failed for signal '%s': %s", signal, e)
-                continue
+                continue       
+                
+                
             results = unique_and_trim(results)
             results = results[:1]
 
             for r in results:
                 formatted = clean_markdown(r)
+                if not formatted or formatted in displayed:
+                    continue
+
+                displayed.add(formatted)               
                 paragraphs = formatted.split("\n")
 
                 for p in paragraphs:
@@ -228,6 +237,22 @@ def interpret_model_output(text: str) -> None:
     # --- Model Metrics ---
     if signals["model_metrics"]:
         print("## Model Fit and Selection\n")
+        
+        
+        for line in text.splitlines():
+
+            match = re.fullmatch(
+                r"(AIC|BIC|logLik)\s*:\s*([+-]?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)",
+                line.strip()
+            )
+
+            if match:
+                metric, value = match.groups()
+                print(f"  {metric} = {value}")
+
+        print()
+     
+        
         for signal in signals["model_metrics"]:
             logger.debug("Searching KB for signal: %s", signal)
             try:
@@ -240,6 +265,10 @@ def interpret_model_output(text: str) -> None:
             
             for r in results:
                 formatted = clean_markdown(r)
+                if not formatted or formatted in displayed:
+                    continue
+
+                displayed.add(formatted)
                 paragraphs = formatted.split("\n")
 
                 for p in paragraphs:

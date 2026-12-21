@@ -1,15 +1,14 @@
 Call:
-glm(Sales ~ StoreType + Promo + Season, family = gaussian)
+glm(formula = Sales ~ StoreType + Promo + Season,
+    family = gaussian(link = "identity"), data = sales)
 
+Coefficients:
+             Estimate Std. Error t value Pr(>|t|)
+(Intercept)    3.2343     0.1184  27.322  < 2e-16
+StoreTypeB    -2.1476     0.1184 -18.142  < 2e-16
+PromoYes       1.7600     0.1184  14.868  < 2e-16
+SeasonHigh     0.6476     0.1184   5.471 3.84e-07
 
-
-Coefficients Std. Error p-value
-Intercept 3.12 0.03
-Store -2.14 0.04	
-Promo 1.85 0.09
-Season 0.72 0.00003
-
-AIC: 154.8
-BIC: 156
-logLik: -560
-
+AIC: 173.74
+BIC: 186.561401
+logLik: -81.869830

@@ -13,7 +13,6 @@ The index is persisted locally.
 """
 
 from pathlib import Path
-import uuid
 import logging
 
 import chromadb
@@ -104,6 +103,7 @@ def build_index():
     if not md_files:
         raise ValueError("No .md files found in KB directory")
 
+    ids = []
     texts = []
     metadatas = []
 
@@ -116,7 +116,7 @@ def build_index():
         except Exception as e:
 
             logger.error("Failed to read file %s: %s", path.name, e)
-            continue
+            raise
 
         if not text:
 
@@ -127,10 +127,12 @@ def build_index():
 
         logger.debug("File %s split into %d chunks", path.name, len(chunks))
 
-        for chunk in chunks:
+        for i, chunk in enumerate(chunks):
 
+            ids.append(f"{path.name}:{i}")
             texts.append(chunk)
             metadatas.append({"source": path.name})
+
 
     logger.info("Generated %d total text chunks", len(texts))
 
@@ -176,13 +178,12 @@ def build_index():
         logger.exception("Failed to access Chroma collection")
         raise RuntimeError(f"Collection error: {e}")
 
-    ids = [str(uuid.uuid4()) for _ in texts]
 
     logger.info("Writing %d documents to Chroma", len(ids))
 
     try:
 
-        collection.add(
+        collection.upsert(
             ids=ids,
             embeddings=embeddings,
             documents=texts,
@@ -193,6 +194,32 @@ def build_index():
 
         logger.exception("Failed to write documents to Chroma")
         raise RuntimeError(f"Chroma write failed: {e}")
+        
+        
+    # Remove obsolete chunks
+    current_ids = set(ids)
+
+    stored = collection.get(include=["metadatas"])
+
+    stale_ids = []
+
+    for doc_id, meta in zip(stored["ids"], stored["metadatas"]):
+
+        source, _, position = doc_id.rpartition(":")
+
+        if (
+            source.endswith(".md")
+            and position.isdecimal()
+            and source == (meta or {}).get("source")
+            and doc_id not in current_ids
+        ):
+            stale_ids.append(doc_id)
+
+    if stale_ids:
+
+        collection.delete(ids=stale_ids)
+
+        logger.info("Removed %d stale chunks", len(stale_ids))
 
     count = collection.count()
 
