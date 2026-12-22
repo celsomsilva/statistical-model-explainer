@@ -2,7 +2,7 @@
 
 ## AIC (Akaike Information Criterion)
 - Trade-off between model fit and complexity.
-- Lower AIC = better model.
+- Lower AIC is preferred among models fitted to the same observations and response with comparable likelihoods.
 
 ## BIC (Bayesian Information Criterion)
 - Similar to AIC but penalizes complexity more heavily.

@@ -15,7 +15,7 @@ Weeks nested within Departments nested within Stores.
 
 ## 2. Fixed Effects
 
-Fixed effects represent the average effect across all groups.
+Fixed effects describe the part of the linear predictor shared across groups.
 
 In linear mixed models, interaction terms allow the effect of one predictor to depend on another.
 
@@ -30,18 +30,18 @@ Random effects capture group-specific deviations.
 Random intercept:
 (1 | Store)
 
--> Each store has its own baseline level.
+→ Each store has its own baseline level.
 
 Random slope:
 (Week | Store)
 
--> The effect of Week varies by Store.
+→ The effect of Week varies by Store.
 
 Interpretation:
 The variance of random effects indicates how much groups differ from each other.
 
-Large variance -> substantial heterogeneity across groups.
-Small variance -> groups behave similarly.
+Large variance → substantial heterogeneity across groups.
+Small variance → groups behave similarly.
 
 ---
 
@@ -68,8 +68,8 @@ ICC = Between-group variance / Total variance
 
 It measures the proportion of total variance attributable to group-level structure.
 
-High ICC -> hierarchical modeling is justified.
-Low ICC -> multilevel structure may not be necessary.
+High ICC → hierarchical modeling is justified.
+Low ICC → multilevel structure may not be necessary.
 
 ---
 
@@ -88,8 +88,8 @@ ML:
 
 Multilevel models shrink group-specific estimates toward the global mean.
 
-Small groups -> more shrinkage.
-Large groups -> less shrinkage.
+Small groups → more shrinkage.
+Large groups → less shrinkage.
 
 This improves stability and prevents overfitting.
 

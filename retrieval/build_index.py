@@ -53,7 +53,18 @@ def split_text(text: str):
     """
 
     assert CHUNK_OVERLAP < CHUNK_SIZE, "CHUNK_OVERLAP must be smaller than CHUNK_SIZE"
+    
+    text = text.strip()
 
+    if len(text) <= CHUNK_SIZE:
+        return [text] if text else []
+
+    if "\n## " in text:
+        intro, *sections = text.split("\n## ")
+        parts = [f"{intro.strip()}\n\n## {s.strip()}" for s in sections]
+
+        if all(len(part) <= CHUNK_SIZE for part in parts):
+            return parts
     chunks = []
 
     start = 0
