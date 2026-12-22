@@ -168,7 +168,30 @@ def interpret_multilevel_output(text: str):
     if "fixed" in signals:
 
         print("## Fixed Effects\n")
+        fixed = text.partition("Fixed effects")[2]
+        header = re.search(
+            r"Value\s+Std\.Error\s+DF\s+t-value\s+p-value",
+            fixed
+        )
 
+        if header:
+            for line in fixed[header.end():].strip().splitlines():
+                fields = line.split(maxsplit=5)
+
+                if len(fields) != 6 or not fields[3].isdigit():
+                    break
+
+                term, beta, se, df, t, p = fields
+
+                if p == "0.0000":
+                    p = "< 0.0001"
+                elif not p.startswith(("<", ">")):
+                    p = f"= {p}"
+
+                print(f"  {term}: β = {beta}, SE = {se}, df = {df}, t = {t}, p {p}")
+
+        print("\n  General notes and examples from the knowledge base:\n")
+        
         for q in signals["fixed"]:
         
             logger.debug("Searching KB for signal: %s", q)
@@ -197,7 +220,30 @@ def interpret_multilevel_output(text: str):
     if "variance" in signals:
 
         print("## Variance Components\n")
+        
+        random_block = text.partition("Random effects:")[2].partition("Fixed effects")[0]
 
+        for block in random_block.split("Formula:")[1:]:
+            group = block.partition("\n")[0].partition("|")[2].strip()
+            rows = block.partition("StdDev")[2].splitlines()[1:]
+
+            for row in rows:
+                fields = row.split()
+
+                if len(fields) < 2:
+                    continue
+
+                term, sd = fields[:2]
+
+                try:
+                    variance = float(sd) ** 2
+                except ValueError:
+                    continue
+
+                label = term if term == "Residual" else f"{group} / {term}"
+                print(f"  {label}: SD = {sd}, variance = {variance:.8f}")
+
+        print("\n  General notes and examples from the knowledge base:\n")
         for q in signals["variance"]:
         
             logger.debug("Searching KB for signal: %s", q)
@@ -227,6 +273,15 @@ def interpret_multilevel_output(text: str):
 
         print("## Model Metrics\n")
 
+
+        number = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+
+        for name, value in re.findall(
+            rf"(?im)^[ \t]*(AIC|BIC|logLik)[ \t]*[:=][ \t]*({number})[ \t]*\r?$", text
+        ):
+            print(f"  {name} = {value}")
+
+        print("\n  General notes and examples from the knowledge base:\n")
         for q in signals["metrics"]:
 
             logger.debug("Searching KB for signal: %s", q)
