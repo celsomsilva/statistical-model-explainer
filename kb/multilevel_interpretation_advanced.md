@@ -17,12 +17,9 @@ Weeks nested within Departments nested within Stores.
 
 Fixed effects represent the average effect across all groups.
 
-Example:
-β1 = -1.20 for Unemployment
+In linear mixed models, interaction terms allow the effect of one predictor to depend on another.
 
-→ On average, across all stores, a one-unit increase in Unemployment is associated with a 1.20 decrease in the outcome.
-
-This is analogous to coefficients in linear regression but adjusted for hierarchical structure.
+When the response variable is transformed, coefficients must be interpreted on the transformed scale.
 
 ---
 
@@ -33,18 +30,18 @@ Random effects capture group-specific deviations.
 Random intercept:
 (1 | Store)
 
-→ Each store has its own baseline level.
+-> Each store has its own baseline level.
 
 Random slope:
 (Week | Store)
 
-→ The effect of Week varies by Store.
+-> The effect of Week varies by Store.
 
 Interpretation:
 The variance of random effects indicates how much groups differ from each other.
 
-Large variance → substantial heterogeneity across groups.
-Small variance → groups behave similarly.
+Large variance -> substantial heterogeneity across groups.
+Small variance -> groups behave similarly.
 
 ---
 
@@ -55,12 +52,13 @@ Multilevel models partition variance into:
 - Between-group variance
 - Within-group variance
 
-Example:
-Var(Store Intercept) = 12.5  
-Residual variance = 30.0  
+Random intercept variance describes differences in baseline levels across groups.
 
-Interpretation:
-Part of the variability is explained by differences between stores.
+Random slope variance describes differences in slopes across groups.
+
+Residual variance represents unexplained observation-level variability.
+
+When standard deviations are reported, square each value to obtain its corresponding variance.
 
 ---
 
@@ -70,8 +68,8 @@ ICC = Between-group variance / Total variance
 
 It measures the proportion of total variance attributable to group-level structure.
 
-High ICC → hierarchical modeling is justified.
-Low ICC → multilevel structure may not be necessary.
+High ICC -> hierarchical modeling is justified.
+Low ICC -> multilevel structure may not be necessary.
 
 ---
 
@@ -90,8 +88,8 @@ ML:
 
 Multilevel models shrink group-specific estimates toward the global mean.
 
-Small groups → more shrinkage.
-Large groups → less shrinkage.
+Small groups -> more shrinkage.
+Large groups -> less shrinkage.
 
 This improves stability and prevents overfitting.
 

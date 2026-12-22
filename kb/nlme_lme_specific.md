@@ -30,7 +30,7 @@ StdDev values represent:
 
 - Between-group variability
 - Random slope variability
-- Residual variance
+- Residual standard deviation
 
 ## REML
 
