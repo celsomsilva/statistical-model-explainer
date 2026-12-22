@@ -70,22 +70,17 @@ At every step, **statistics comes first**.
 
 ## How it works (conceptually)
 
-1. You provide an output from a statistical model
-   (for example, a `summary()` from R or `statsmodels`)
+1. You provide the model output in the same format as the R summaries in `examples/`
 2. The system identifies key elements such as:
 
    * coefficients
    * standard errors
    * p-values
-   * AIC / BIC
-   * random effects
-   * diagnostics
+   * AIC / BIC / logLik
+   * fixed and random effects
+   * variance components
 3. A semantic search retrieves **relevant statistical explanations**
-4. That content is then used to generate:
-
-   * line-by-line interpretations
-   * contextual explanations
-   * warnings and caveats when appropriate
+4. The report keeps the values from your model separate from the explanations and examples in the knowledge base.
 
 The focus is always on **correct interpretation**, not storytelling.
 
@@ -100,7 +95,7 @@ The knowledge base is intentionally:
 * explicit
 * written by humans
 
-Each file covers **one statistical concept** only:
+Each Markdown file focuses on a statistical topic.
 
 * coefficients
 * residuals
@@ -119,19 +114,18 @@ This makes the system:
 
 ## A simple example
 
-**Model output**
+**Model output** (from [glm_output_R.txt](examples/glm_output_R.txt))
 
-```
-Coefficient (Promo = Yes) = 1.85
-p-value = 0.001
+```text
+         Estimate Std. Error t value Pr(>|t|)
+PromoYes   1.7600     0.1184  14.868  < 2e-16
 ```
 
 **Interpretation**
 
-* Promotion is associated with an increase in the outcome variable.
-* The positive coefficient indicates a positive effect.
-* The low p-value suggests strong evidence against the null hypothesis.
-* This interpretation assumes all other variables are held constant.
+* Estimated mean sales are 1.76 units higher with a promotion than without one.
+* This comparison holds store type and season constant.
+* The low p-value suggests strong evidence against the null hypothesis that the coefficient is zero.
 
 No exaggeration.
 No causal claims.
@@ -188,7 +182,7 @@ statistical-model-explainer/
      hlm_output_multilevel_R.txt
 
   tests/
-     test_pipeline_minimal
+     test_pipeline_minimal.py
 
   interpret_example.py
   interpret_example_multilevel.py
@@ -206,8 +200,8 @@ Each directory has **one clear responsibility**:
 
 * `kb/` : statistical knowledge (the core asset)
 * `retrieval/` : semantic access to that knowledge
-* `examples/` → real-world model outputs
-* `tests/` → safety and correctness checks
+* `examples/` → sample model outputs from R
+* `tests/` → basic checks for the retrieval pipeline
 
 This keeps the project:
 
@@ -217,7 +211,7 @@ This keeps the project:
 
 ---
 
-## Running the example locally
+## Running the examples locally
 
 This project is intentionally lightweight and can be run locally with a standard Python setup.
 
@@ -240,7 +234,7 @@ pip install -e .
 ### Running tests
 
 ```bash
-pytest
+python3 -m pytest -q
 ```
 
 
@@ -249,20 +243,23 @@ pytest
 The semantic index is built from the human-written statistical knowledge base:
 
 ```bash
-python3 retrieval/build_index.py
+python3 -m retrieval.build_index
 ```
 
-This step creates a local vector index used for retrieval.
+The first run downloads the embedding model and creates a local ChromaDB index in `index/`.
+Run it again whenever you change the files in `kb/`.
 
-### Run the interpretation example
-
-To interpret a real model output using retrieval-augmented statistical knowledge:
+### Run the interpretation examples
 
 ```bash
-python3 interpret_example.py
+LOG_LEVEL=WARNING python3 interpret_example.py
+LOG_LEVEL=WARNING python3 interpret_example_multilevel.py
 ```
 
-The script reads a sample model output from `examples/` and produces a structured interpretation based on retrieved statistical concepts.
+The first script reads `glm_output_R.txt`. That’s the promotion example above, fitted in R using a Gaussian GLM with an identity link.
+
+The second script reads [hlm_output_multilevel_R.txt](examples/hlm_output_multilevel_R.txt). Here, weeks are nested within departments, and departments within stores.
+The report shows the fixed effects and calculates the variances by squaring the standard deviations reported by `nlme`.
 
 
 ---
@@ -302,6 +299,7 @@ This project was developed by an engineer and data scientist with a background i
 * Bachelor of **Science in Electrical and Computer Engineering (UERJ)**
 * Special interest in statistical models, interpretability, and applied AI
 
+
 ---
 
 
@@ -309,3 +307,5 @@ This project was developed by an engineer and data scientist with a background i
 
 - [LinkedIn](https://linkedin.com/in/celso-m-silva)  
 - Or open an [issue](https://github.com/celsomsilva/statistical-model-explainer/issues)
+
+
